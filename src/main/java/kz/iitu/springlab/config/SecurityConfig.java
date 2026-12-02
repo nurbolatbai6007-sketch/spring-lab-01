@@ -28,10 +28,6 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/login", "/error/**", "/403",
                                 "/css/**", "/js/**", "/favicon.ico").permitAll()
 
-                        // Lab 13 Task 4: load-test endpoint.
-                        // TODO: remove this permission before merging lab13!
-                        .requestMatchers(HttpMethod.GET, "/api/slow").permitAll()
-
                         // Lab 13: REST API for books
                         .requestMatchers(HttpMethod.GET, "/api/books/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/books/**").hasRole("ADMIN")
