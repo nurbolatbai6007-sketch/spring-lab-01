@@ -1,19 +1,28 @@
 package kz.iitu.springlab.catalog;
 
+import kz.iitu.springlab.web.dto.BookMapper;
+import kz.iitu.springlab.web.dto.BookResponse;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@CacheConfig(cacheNames = "books")
 public class BookService {
 
     private final BookRepository repository;
+    private final BookMapper mapper;
 
-    public BookService(BookRepository repository) {
+    public BookService(BookRepository repository, BookMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
     public List<Book> findAll(String author) {
@@ -33,6 +42,16 @@ public class BookService {
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
+    // Lab 13: the cached read. We cache the DTO (BookResponse), never the entity.
+    @Cacheable(key = "#id", unless = "#result == null")
+    @Transactional(readOnly = true)
+    public BookResponse byId(Long id) {
+        return mapper.toResponse(findById(id));
+    }
+
+    // create() is used for new books AND for updates (PUT).
+    // For an update the book already has an id, so we evict it from the cache.
+    @CacheEvict(key = "#book.id", condition = "#book.id != null")
     public Book create(Book book) {
         if (book.getId() == null) {
             boolean exists = repository.findAll().stream()
@@ -48,6 +67,7 @@ public class BookService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @CacheEvict(key = "#id")
     public boolean delete(Long id) {
         if (!repository.existsById(id)) return false;
         repository.deleteById(id);

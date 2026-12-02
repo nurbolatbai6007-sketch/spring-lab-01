@@ -52,8 +52,8 @@ public class BookApiController {
     public BookResponse find(
             @Parameter(description = "Identifier of the book", example = "42")
             @PathVariable long id) {
-        Book book = service.findById(id);
-        return mapper.toResponse(book);
+        // Lab 13: read through the cache
+        return service.byId(id);
     }
 
     @PostMapping
@@ -77,11 +77,12 @@ public class BookApiController {
         existing.setTitle(request.title());
         existing.setAuthor(author);
         existing.setYear(request.year());
-        // request.price() — это BigDecimal, а setPrice ждёт Money. Оборачиваем:
+        // request.price() is BigDecimal, setPrice expects Money, so we wrap it
         if (request.price() != null) {
             existing.setPrice(new Money(request.price(), "USD"));
         }
 
+        // create() has @CacheEvict, so the old copy of this book is removed from the cache
         Book updated = service.create(existing);
         return mapper.toResponse(updated);
     }
