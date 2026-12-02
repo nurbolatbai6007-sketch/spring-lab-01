@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ErrorPageController {
 
-    @GetMapping("/error/403")
+    @GetMapping("/403")
     public String accessDenied() {
-        return "error/403";
+        return "403"; // Указывает на src/main/resources/templates/403.html
     }
 }

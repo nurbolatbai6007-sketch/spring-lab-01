@@ -1,6 +1,5 @@
 package kz.iitu.springlab.config;
 
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
@@ -15,8 +14,8 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,
-                       AccessDeniedException accessDeniedException) throws IOException, ServletException {
-        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-        request.getRequestDispatcher("/error/403.html").forward(request, response);
+                       AccessDeniedException accessDeniedException) throws IOException {
+        // Просто перенаправляем на наш URL
+        response.sendRedirect("/403");
     }
 }
