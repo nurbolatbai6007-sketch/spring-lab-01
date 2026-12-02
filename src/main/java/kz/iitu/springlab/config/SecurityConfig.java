@@ -32,6 +32,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/books/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/books/**").hasRole("ADMIN")
 
+                        // Lab 13 Task 2: loans (the @Async endpoint)
+                        .requestMatchers("/api/loans/**").hasRole("ADMIN")
+
                         // Lab 13: actuator
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/actuator/caches/**").hasRole("ADMIN")
